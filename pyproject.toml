@@ -1,0 +1,18 @@
+[project]
+name = "ai-gate-mcp"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = [
+    "mcp==2.3.0",
+    "openpyxl>=3.1.5",
+    "python-docx>=1.2.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"

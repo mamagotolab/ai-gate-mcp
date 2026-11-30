@@ -1,0 +1,27 @@
+# AI検問所の設定（会社ごとに書き換える）
+
+# 文書に入っていたら知らせる言葉（大文字小文字は区別しない）
+confidential_words = ["社外秘", "部外秘", "取扱注意", "極秘", "confidential", "internal only"]
+
+# 社内で特に気をつける語（顧客名・案件名・人名など）。人名はルールでは見つけられないので、ここで補う
+watch_terms = []
+
+# 読んでよいフォルダ（この外は読まない）。会社では共有フォルダなどを指定する
+allowed_dirs = ["~/work/programs/ai-gate-mcp/samples"]
+
+# 何も見つからなかった文書も、人に1回確認してから渡すか（true推奨。見逃しがあっても人が止められる）
+confirm_when_clean = true
+
+# これより大きいファイルは読まない（バイト）
+max_bytes = 5000000
+
+# 表の逐次処理で受け付ける上限（既定2GB）
+profile_max_bytes = 2147483648
+# Python実行の制限時間（秒）
+run_timeout_sec = 600
+# Windows専用Pythonの絶対パス（設定しない限りWindowsでは実行しない）
+windows_python = ""
+# この数未満の件数らしい数字を実行結果の確認時に知らせる
+small_count_threshold = 3
+# 空文字列の場合は、このツールのフォルダの outputs/ を使う
+output_dir = ""

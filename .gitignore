@@ -1,0 +1,11 @@
+.venv/
+logs/
+__pycache__/
+previews/
+outputs/
+scripts/
+.pytest_cache/
+.claude/
+.mcp.json
+SPEC.md
+docs/

@@ -63,6 +63,18 @@ claude mcp add --transport stdio ai-gate -- uv run --project /opt/ai-gate-mcp py
 
 1. プロジェクトのフォルダで `uv sync --locked` を実行します。
 2. 通常用とは別に、専用Pythonを `C:\ai-gate-python\python.exe` などへ配置します。このPythonに一般の作業を兼用させないでください。
+
+   uvで作る例です。インストーラーを使わず、Windowsの登録情報にも載せません。
+
+   ```powershell
+   uv python install 3.13 --install-dir C:\ai-gate-uv --no-bin --no-registry
+   $src = (Get-ChildItem C:\ai-gate-uv -Directory -Filter 'cpython-3.13*')[0].FullName
+   Move-Item $src C:\ai-gate-python
+   Remove-Item C:\ai-gate-uv -Recurse -Force
+   uv pip install --python C:\ai-gate-python\python.exe --break-system-packages openpyxl
+   ```
+
+   集計で使う部品は、次の手順で通信を遮断する前に入れてください。仮想環境（venv）の `python.exe` は本体を別に起動するため、遮断の対象には使わないでください。
 3. `config.toml` に `windows_python = 'C:\ai-gate-python\python.exe'` と設定します。
 4. 管理者のPowerShellで、次を1回実行します。全プロファイルのファイアウォールを有効にし、専用Pythonの外向き通信を遮断します。
 

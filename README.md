@@ -7,7 +7,7 @@
 ## 導入前に用意するもの
 
 - Python 3.13以上と [uv](https://docs.astral.sh/uv/getting-started/installation/) が必要です。
-- Claude Codeなど、MCPの確認フォームに対応した接続先を使います。フォーム非対応の接続先では使えません。
+- Claude Codeなど、MCPの確認フォーム（Elicitationのフォーム形式）に対応した接続先を使います。**導入前に、使う接続先が対応しているか確認してください。** 非対応の接続先では確認フォームが出ないため、使えません。
 - 本物の顧客資料を使う前に、架空の文書で Accept・Decline・キャンセルを試します。
 - 元資料は、AIの通常の作業フォルダとは別の専用フォルダへ置きます。
 - 接続先AIの利用目的・保存・学習利用などの条件を確認します。
@@ -133,6 +133,29 @@ claude mcp add --transport stdio ai-gate -- uv run --project C:\tools\ai-gate-mc
 設定後は架空のファイルで、Readとシェルの両方が直接読めないことを確認します。サンドボックス外の実行を許可しないでください。実際のパスに合わせて、保護するフォルダを漏れなく設定します。
 
 根拠：[公式・権限設定](https://code.claude.com/docs/en/permissions.md)、[公式・サンドボックス](https://code.claude.com/docs/en/sandboxing.md)。
+
+## 検問所自身の権限を絞る
+
+検問所（このMCPサーバー）は、Claude Codeのシェル用サンドボックスの外で、起動した利用者と同じ権限で動きます。生の元資料を読むのは検問所自身です。そのため、検問所に与える範囲も最小にします。
+
+- `allowed_dirs` は元資料の専用フォルダだけにします。ホームフォルダ全体などの広い場所を指定しないでください。
+- 検問所は、`uv sync` で部品を入れたあとは通信を使いません。Linux / WSL2では、通信できない状態で起動できます。
+
+```json
+{
+  "mcpServers": {
+    "ai-gate": {
+      "command": "bwrap",
+      "args": ["--dev-bind", "/", "/", "--unshare-net", "--die-with-parent", "--",
+               "/opt/ai-gate-mcp/.venv/bin/python", "/opt/ai-gate-mcp/server.py"]
+    }
+  }
+}
+```
+
+この形では、検問所のプロセスは外部へ接続できません。`run_script` の隔離実行も、この中でそのまま動きます（2026-12-04、Arch Linuxで文書の読み取り・実行・結果確認を確認）。`uv run` は通信を試みる場合があるため、ここでは `.venv` のPythonを直接指定しています。ファイルの読み書きの範囲はこの形では絞りません。
+
+Windowsでは、検問所のプロセスの通信を止める手順をまだ用意していません。`uv run` で使うPythonは他の用途と共用になる場合があり、ファイアウォールで止めると影響が広がるためです。
 
 ## 使い方
 

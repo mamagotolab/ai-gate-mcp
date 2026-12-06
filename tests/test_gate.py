@@ -476,6 +476,22 @@ def test_run_network_probe_connected_rejects(new_env, monkeypatch):
     assert 'SECRET' not in text
 
 
+def test_show_result_failed_run_scans_stderr(new_env):
+    # 失敗した実行でも、標準出力が無害で標準エラーにだけ機密が出るケースを伏せる。
+    import json
+    folder = new_env / 'outputs' / 'runs' / ('20261206_' + 'b' * 12)
+    folder.mkdir(parents=True)
+    (folder / 'stdout.txt').write_text('合計,120\n')
+    (folder / 'stderr.txt').write_text('ValueError: invalid row 3: password=SECRET\n')
+    (folder / 'result.json').write_text(json.dumps({'終了コード': 1, '所要時間': 0.1, '時間切れ': False}))
+    text, asked = call_tool('show_result', {'result_id': folder.name})
+    # 標準エラーも検査対象として伏せ字つきで渡り、機密そのものは出ない。
+    assert 'invalid row 3' in text and 'SECRET' not in text
+    assert asked and 'previews' in asked[0].message
+    blocked, _ = call_tool('show_result', {'result_id': folder.name}, '渡さない')
+    assert 'SECRET' not in blocked and '合計' not in blocked
+
+
 def test_show_result_confirmation(new_env):
     import json
     folder = new_env / 'outputs' / 'runs' / ('20261129_' + 'a' * 12)
